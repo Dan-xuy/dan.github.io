@@ -247,3 +247,13 @@ body {
 .card-link:hover {
     opacity: 0.8; /* Карточка становится чуть прозрачной */
 }
+.auth-input {
+    width: 100%;
+    padding: 8px 12px;
+    margin-top: 8px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-family: inherit;
+}
