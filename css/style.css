@@ -1,12 +1,12 @@
 /* Сброс отступов */
-*   :root {
+   :root {
     --bg-color: #f5f7fa;
     --text-color: #1f2933; /* Темный цвет текста для светлой темы */
     --card-bg: #ffffff;
     --header-bg: #1f2933; /* Темная шапка в светлой теме */
     --header-text: #ffffff;
     --nav-text: #cbd5e1;
-    --border-color: #334155;
+    --border-color: #030303;
 }
 
 body.dark-theme {
@@ -193,7 +193,7 @@ body {
 
 .filter-btn:hover {
     background: var(--border-color);
-    color: var(--card-bg);
+    color: #ffffff;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); /* Тень становится больше при наведении */
     transform: translateY(-2px); /* Кнопка как будто чуть-чуть приподнимается */
 }
@@ -204,7 +204,7 @@ body {
     border-color: var(--header-bg);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25); /* У активной кнопки самая сильная тень */
     transform: translateY(0); /* Возвращаем на место при нажатии */
-}ыыыыыы
+}
 /* Класс, который будет скрывать карточки */
 .card.hide {
     display: none;
