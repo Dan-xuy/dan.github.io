@@ -89,6 +89,45 @@
     </section>
 
     <!-- КОНТАКТЫ -->
+     <!-- РАЗДЕЛ ПОЛЬЗОВАТЕЛЕЙ -->
+<section class="section" id="users">
+    <div class="container">
+        <h2 class="section__title">Профили пользователей</h2>
+
+        <!-- Вход / Регистрация -->
+        <div class="card" style="margin-bottom: 20px;">
+            <h3>Вход или регистрация</h3>
+            <input type="email" id="auth-email" placeholder="Email" class="auth-input">
+            <input type="password" id="auth-password" placeholder="Пароль (от 6 символов)" class="auth-input">
+            <div style="margin-top: 10px;">
+                <button id="btn-register" class="filter-btn">Зарегистрироваться</button>
+                <button id="btn-login" class="filter-btn">Войти</button>
+                <button id="btn-logout" class="filter-btn" style="display:none;">Выйти</button>
+            </div>
+            <p id="auth-status" style="margin-top: 10px;"></p>
+        </div>
+
+        <!-- Форма заполнения своего профиля (видна только после входа) -->
+        <div class="card" id="profile-editor" style="display:none; margin-bottom: 20px;">
+            <h3>Мой профиль</h3>
+            <p>Ваш ID (покажи его другим для поиска): <strong id="my-uid"></strong></p>
+            <input type="text" id="prof-name" placeholder="Имя и фамилия" class="auth-input">
+            <textarea id="prof-about" placeholder="О себе (класс, увлечения)" class="auth-input" rows="2"></textarea>
+            <textarea id="prof-projects" placeholder="Проекты (каждый с новой строки)" class="auth-input" rows="3"></textarea>
+            <textarea id="prof-achievements" placeholder="Достижения (каждое с новой строки)" class="auth-input" rows="3"></textarea>
+            <button id="btn-save-profile" class="filter-btn" style="margin-top:10px;">Сохранить профиль</button>
+            <p id="save-status" style="margin-top:10px;"></p>
+        </div>
+
+        <!-- Поиск по ID -->
+        <div class="card">
+            <h3>Поиск пользователя по ID</h3>
+            <input type="text" id="search-uid" placeholder="Вставьте ID пользователя" class="auth-input">
+            <button id="btn-search" class="filter-btn" style="margin-top:10px;">Найти</button>
+            <div id="search-result" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+</section>
     <footer class="footer" id="contacts">
         <div class="container">
             <h2 class="section__title">Контакты</h2>
@@ -97,5 +136,6 @@
         </div>
     </footer>
 <script src="script.js"></script>
+<script type="module" src="firebase-app.js"></script>
 </body>
 </html>
