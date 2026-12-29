@@ -9,7 +9,7 @@ import {
 
 // Твой конфиг из Firebase (проверь apiKey по своему скриншоту!)
 const firebaseConfig = {
-  apiKey: "AIzaSyDI2h13vkUnjVOWpni1mKz3QPG_ngAItJBM",
+  apiKey: "AIzaSyDI2h13vkUnjVOWpnimKz3QPG_ngAItJBM",
   authDomain: "portfolio-users-2faf8.firebaseapp.com",
   projectId: "portfolio-users-2faf8",
   storageBucket: "portfolio-users-2faf8.firebasestorage.app",
