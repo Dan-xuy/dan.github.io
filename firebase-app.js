@@ -123,17 +123,16 @@ btnSearch.addEventListener('click', async () => {
       return;
     }
     const d = snap.data();
-    const projHtml = (d.projects || []).map(p => <li>${p}</li>).join('');
-    const achHtml = (d.achievements || []).map(a => <li>${a}</li>).join('');
-    searchResult.innerHTML = 
-      <div class="card">
-        <h3>${d.name || 'Без имени'}</h3>
-        <p><strong>О себе:</strong> ${d.about || '—'}</p>
-        <p><strong>Проекты:</strong></p><ul>${projHtml || '<li>Нет</li>'}</ul>
-        <p><strong>Достижения:</strong></p><ul>${achHtml || '<li>Нет</li>'}</ul>
-        <p style="font-size:12px; color:gray;">ID: ${id}</p>
-      </div>
-    ;
+    const projHtml = (d.projects || []).map(p => '<li>' + p + '</li>').join('');
+    const achHtml = (d.achievements || []).map(a => '<li>' + a + '</li>').join('');
+    searchResult.innerHTML =
+      '<div class="card">' +
+        '<h3>' + (d.name || 'Без имени') + '</h3>' +
+        '<p><strong>О себе:</strong> ' + (d.about || '—') + '</p>' +
+        '<p><strong>Проекты:</strong></p><ul>' + (projHtml || '<li>Нет</li>') + '</ul>' +
+        '<p><strong>Достижения:</strong></p><ul>' + (achHtml || '<li>Нет</li>') + '</ul>' +
+        '<p style="font-size:12px; color:gray;">ID: ' + id + '</p>' +
+      '</div>';
   } catch (e) {
     searchResult.innerHTML = '<p>Ошибка поиска: ' + e.message + '</p>';
   }
