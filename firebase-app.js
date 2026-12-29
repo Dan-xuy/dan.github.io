@@ -7,7 +7,6 @@ import {
   getFirestore, doc, setDoc, getDoc 
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// Твой конфиг из Firebase (проверь apiKey по своему скриншоту!)
 const firebaseConfig = {
   apiKey: "AIzaSyDI2h13vkUnjVOWpnimKz3QPG_ngAItJBM",
   authDomain: "portfolio-users-2faf8.firebaseapp.com",
@@ -45,7 +44,7 @@ const searchResult = document.getElementById('search-result');
 // Регистрация
 btnReg.addEventListener('click', async () => {
   try {
-    const cred = await createUserWithEmailAndPassword(auth, emailInp.value, passInp.value);
+    const cred = await createUserWithEmailAndPassword(auth, emailInp.value.trim(), passInp.value);
     authStatus.textContent = 'Аккаунт создан! Ваш ID: ' + cred.user.uid;
   } catch (e) {
     authStatus.textContent = 'Ошибка: ' + e.message;
@@ -55,7 +54,7 @@ btnReg.addEventListener('click', async () => {
 // Вход
 btnLogin.addEventListener('click', async () => {
   try {
-    await signInWithEmailAndPassword(auth, emailInp.value, passInp.value);
+    await signInWithEmailAndPassword(auth, emailInp.value.trim(), passInp.value);
     authStatus.textContent = 'Вы вошли!';
   } catch (e) {
     authStatus.textContent = 'Ошибка: ' + e.message;
@@ -75,7 +74,6 @@ onAuthStateChanged(auth, async (user) => {
     profileEditor.style.display = 'block';
     myUidEl.textContent = user.uid;
 
-    // Загружаем текущий профиль, если он есть
     const snap = await getDoc(doc(db, 'users', user.uid));
     if (snap.exists()) {
       const d = snap.data();
@@ -96,7 +94,10 @@ onAuthStateChanged(auth, async (user) => {
 // Сохранение профиля
 btnSave.addEventListener('click', async () => {
   const user = auth.currentUser;
-  if (!user) return;
+  if (!user) {
+    saveStatus.textContent = 'Сначала войдите в аккаунт!';
+    return;
+  }
   try {
     await setDoc(doc(db, 'users', user.uid), {
       name: profName.value.trim(),
@@ -110,7 +111,6 @@ btnSave.addEventListener('click', async () => {
     saveStatus.textContent = 'Ошибка сохранения: ' + e.message;
   }
 });
-
 // Поиск по ID
 btnSearch.addEventListener('click', async () => {
   const id = searchUid.value.trim();
@@ -123,9 +123,9 @@ btnSearch.addEventListener('click', async () => {
       return;
     }
     const d = snap.data();
-    const projHtml = (d.projects || []).map(p => `<li>${p}</li>`).join('');
-    const achHtml = (d.achievements || []).map(a => `<li>${a}</li>`).join('');
-    searchResult.innerHTML = `
+    const projHtml = (d.projects || []).map(p => <li>${p}</li>).join('');
+    const achHtml = (d.achievements || []).map(a => <li>${a}</li>).join('');
+    searchResult.innerHTML = 
       <div class="card">
         <h3>${d.name || 'Без имени'}</h3>
         <p><strong>О себе:</strong> ${d.about || '—'}</p>
@@ -133,7 +133,7 @@ btnSearch.addEventListener('click', async () => {
         <p><strong>Достижения:</strong></p><ul>${achHtml || '<li>Нет</li>'}</ul>
         <p style="font-size:12px; color:gray;">ID: ${id}</p>
       </div>
-    `;
+    ;
   } catch (e) {
     searchResult.innerHTML = '<p>Ошибка поиска: ' + e.message + '</p>';
   }
