@@ -6,16 +6,14 @@ import {
 import { 
   getFirestore, doc, setDoc, getDoc 
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
 const firebaseConfig = {
-  apiKey: "AIzaSyDI2h13vkUnjVOWpnimKz3QPG_ngAItJBM",
+  apiKey: "AIzaSyDi2h13vkUnjVOWzn1mKr3QPG_ngA1tJ8M",
   authDomain: "portfolio-users-2faf8.firebaseapp.com",
   projectId: "portfolio-users-2faf8",
   storageBucket: "portfolio-users-2faf8.firebasestorage.app",
   messagingSenderId: "967037166384",
   appId: "1:967037166384:web:8780bfea17377d1ad35ef5"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
