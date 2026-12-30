@@ -13,8 +13,8 @@
         <div class="container header__inner">
             <a href="#" class="logo">Твое портфолио</a>
             <nav class="nav">
-                <a href="#users">Профили</a>
                 <a href="#about">О сайте</a>
+                <a href="#users">Профили</a>
                 <a href="#projects">Проекты</a>
                 <a href="#achievements">Достижения</a>
                 <a href="#contacts">Контакты</a>
@@ -22,15 +22,16 @@
             </nav>
         </div>
     </header>
+
     <!-- О САЙТЕ -->
     <section class="section" id="about">
         <div class="container">
             <div class="about-header">
                 <h2 class="section__title">О сайте</h2>
                 <div class="filter-buttons">
-                    <button class="filter-btn active" data-filter="all">Все</button>
-                    <button class="filter-btn" data-filter="study">Учёба</button>
-                    <button class="filter-btn" data-filter="hobby">Хобби</button>
+                    <button type="button" class="filter-btn active" data-filter="all">Все</button>
+                    <button type="button" class="filter-btn" data-filter="study">Учёба</button>
+                    <button type="button" class="filter-btn" data-filter="hobby">Хобби</button>
                 </div>
             </div>
             <p>Добро пожаловать! Это универсальное портфолио, где каждый пользователь может создать свой профиль, сохранить проекты и достижения и поделиться ими.</p>
@@ -48,9 +49,9 @@
                 <input type="email" id="auth-email" placeholder="Email" class="auth-input">
                 <input type="password" id="auth-password" placeholder="Пароль (от 6 символов)" class="auth-input">
                 <div style="margin-top: 10px;">
-                    <button id="btn-register" class="filter-btn">Зарегистрироваться</button>
-                    <button id="btn-login" class="filter-btn">Войти</button>
-                    <button id="btn-logout" class="filter-btn" style="display:none;">Выйти</button>
+                    <button type="button" id="btn-register" class="filter-btn">Зарегистрироваться</button>
+                    <button type="button" id="btn-login" class="filter-btn">Войти</button>
+                    <button type="button" id="btn-logout" class="filter-btn" style="display:none;">Выйти</button>
                 </div>
                 <p id="auth-status" style="margin-top: 10px;"></p>
             </div>
@@ -59,11 +60,19 @@
             <div class="card" id="profile-editor" style="display:none; margin-bottom: 20px;">
                 <h3>Мой профиль</h3>
                 <p>Ваш ID (покажи его другим для поиска): <strong id="my-uid"></strong></p>
+
                 <input type="text" id="prof-name" placeholder="Имя и фамилия" class="auth-input">
                 <textarea id="prof-about" placeholder="О себе (класс, увлечения)" class="auth-input" rows="2"></textarea>
-                <textarea id="prof-projects" placeholder="Проекты (каждый с новой строки)" class="auth-input" rows="3"></textarea>
+
+                <textarea id="prof-study" class="auth-input" rows="3"
+                    placeholder="Учёба: впишите учреждение или любой другой вид школы (обычная школа, лицей, гимназия, онлайн-школа и т.д.) и учебные проекты — каждый с новой строки"></textarea>
+
+                <textarea id="prof-hobby" class="auth-input" rows="3"
+                    placeholder="Хобби: ваши увлечения и проекты по хобби — каждый с новой строки"></textarea>
+
                 <textarea id="prof-achievements" placeholder="Достижения (каждое с новой строки)" class="auth-input" rows="3"></textarea>
-                <button id="btn-save-profile" class="filter-btn" style="margin-top:10px;">Сохранить профиль</button>
+
+                <button type="button" id="btn-save-profile" class="filter-btn" style="margin-top:10px;">Сохранить профиль</button>
                 <p id="save-status" style="margin-top:10px;"></p>
             </div>
 
@@ -71,11 +80,12 @@
             <div class="card">
                 <h3>Поиск пользователя по ID</h3>
                 <input type="text" id="search-uid" placeholder="Вставьте ID пользователя" class="auth-input">
-                <button id="btn-search" class="filter-btn" style="margin-top:10px;">Найти</button>
+                <button type="button" id="btn-search" class="filter-btn" style="margin-top:10px;">Найти</button>
                 <div id="search-result" style="margin-top: 15px;"></div>
             </div>
         </div>
     </section>
+
     <!-- ПРОЕКТЫ -->
     <section class="section" id="projects">
         <div class="container">
