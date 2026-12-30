@@ -20,7 +20,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// Элементы авторизации и профиля
+// Элементы
 const emailInp = document.getElementById('auth-email');
 const passInp = document.getElementById('auth-password');
 const btnReg = document.getElementById('btn-register');
@@ -32,7 +32,8 @@ const profileEditor = document.getElementById('profile-editor');
 const myUidEl = document.getElementById('my-uid');
 const profName = document.getElementById('prof-name');
 const profAbout = document.getElementById('prof-about');
-const profProjects = document.getElementById('prof-projects');
+const profStudy = document.getElementById('prof-study');
+const profHobby = document.getElementById('prof-hobby');
 const profAchievements = document.getElementById('prof-achievements');
 const btnSave = document.getElementById('btn-save-profile');
 const saveStatus = document.getElementById('save-status');
@@ -41,28 +42,85 @@ const searchUid = document.getElementById('search-uid');
 const btnSearch = document.getElementById('btn-search');
 const searchResult = document.getElementById('search-result');
 
-// Элементы проектов и достижений на главной
 const projectsCards = document.getElementById('projects-cards');
 const projectsGuestMsg = document.getElementById('projects-guest-msg');
 const achievementsList = document.getElementById('achievements-list');
 const achievementsGuestMsg = document.getElementById('achievements-guest-msg');
 
-// Функция отображения проектов и достижений пользователя
+// Фильтры
+const filterBtns = document.querySelectorAll('.filter-btn[data-filter]');
+let currentFilter = 'all';
+
+function applyFilter() {
+  if (!projectsCards) return;
+  const cards = projectsCards.querySelectorAll('.card');
+  cards.forEach(function(card) {
+    const cat = card.getAttribute('data-category');
+    if (currentFilter === 'all' || cat === currentFilter) {
+      card.classList.remove('hide');
+    } else {
+      card.classList.add('hide');
+    }
+  });
+}
+
+filterBtns.forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    filterBtns.forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    currentFilter = btn.getAttribute('data-filter');
+    applyFilter();
+  });
+});
+
+// Скрываем профиль при загрузке
+if (profileEditor) profileEditor.style.display = 'none';
+
+// Проверка полей
+function validateAuthInputs() {
+  const email = emailInp.value.trim();
+  const pass = passInp.value;
+  if (!email || !email.includes('@') || !email.includes('.')) {
+    authStatus.textContent = 'Ошибка: введите корректный Email (например, name@mail.ru)';
+    return false;
+  }
+  if (!pass || pass.length < 6) {
+    authStatus.textContent = 'Ошибка: пароль должен быть не короче 6 символов';
+    return false;
+  }
+  return true;
+}
+
+// Отображение проектов и достижений
 function renderUserContent(data) {
-  // Проекты
   projectsCards.innerHTML = '';
-  const projects = (data && data.projects) ? data.projects : [];
-  if (projects.length === 0) {
-    projectsCards.innerHTML = '<p>У вас пока нет добавленных проектов. Заполните раздел «Мой профиль» выше.</p>';
+
+  const study = (data && data.study) ? data.study : [];
+  const hobby = (data && data.hobby) ? data.hobby : [];
+
+  if (study.length === 0 && hobby.length === 0) {
+    projectsCards.innerHTML = '<p>У вас пока нет добавленных проектов. Заполните раздел «Мой профиль» (Учёба и Хобби).</p>';
   } else {
-    projects.forEach(function(item) {
+    // Карточки Учёба
+    study.forEach(function(item) {
       const card = document.createElement('article');
       card.className = 'card';
       card.setAttribute('data-category', 'study');
-      card.innerHTML = '<div class="card-link"><h3>' + item + '</h3></div>';
+      card.innerHTML = '<div class="card-link"><h3>' + item + '</h3><p><strong>Учёба</strong></p></div>';
+      projectsCards.appendChild(card);
+    });
+
+    // Карточки Хобби
+    hobby.forEach(function(item) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.setAttribute('data-category', 'hobby');
+      card.innerHTML = '<div class="card-link"><h3>' + item + '</h3><p><strong>Хобби</strong></p></div>';
       projectsCards.appendChild(card);
     });
   }
+
+  applyFilter();
 
   // Достижения
   achievementsList.innerHTML = '';
@@ -80,6 +138,7 @@ function renderUserContent(data) {
 
 // Регистрация
 btnReg.addEventListener('click', async () => {
+  if (!validateAuthInputs()) return;
   try {
     const cred = await createUserWithEmailAndPassword(auth, emailInp.value.trim(), passInp.value);
     authStatus.textContent = 'Аккаунт создан! Ваш ID: ' + cred.user.uid;
@@ -90,6 +149,7 @@ btnReg.addEventListener('click', async () => {
 
 // Вход
 btnLogin.addEventListener('click', async () => {
+  if (!validateAuthInputs()) return;
   try {
     await signInWithEmailAndPassword(auth, emailInp.value.trim(), passInp.value);
     authStatus.textContent = 'Вы вошли!';
@@ -100,6 +160,7 @@ btnLogin.addEventListener('click', async () => {
 
 // Выход
 btnLogout.addEventListener('click', () => signOut(auth));
+
 // Следим за состоянием входа
 onAuthStateChanged(auth, async (user) => {
   if (user) {
@@ -110,20 +171,20 @@ onAuthStateChanged(auth, async (user) => {
     profileEditor.style.display = 'block';
     myUidEl.textContent = user.uid;
 
-    // Скрываем надписи для гостей
     projectsGuestMsg.style.display = 'none';
     achievementsGuestMsg.style.display = 'none';
-    // Загружаем профиль из Firestore
+
     const snap = await getDoc(doc(db, 'users', user.uid));
     if (snap.exists()) {
       const d = snap.data();
       profName.value = d.name || '';
       profAbout.value = d.about || '';
-      profProjects.value = (d.projects || []).join('\n');
+      profStudy.value = (d.study || []).join('\n');
+      profHobby.value = (d.hobby || []).join('\n');
       profAchievements.value = (d.achievements || []).join('\n');
       renderUserContent(d);
     } else {
-      renderUserContent({ projects: [], achievements: [] });
+      renderUserContent({ study: [], hobby: [], achievements: [] });
     }
   } else {
     authStatus.textContent = 'Вы не вошли.';
@@ -132,7 +193,6 @@ onAuthStateChanged(auth, async (user) => {
     btnReg.style.display = 'inline-block';
     profileEditor.style.display = 'none';
 
-    // Показываем надписи для гостей и очищаем списки
     projectsGuestMsg.style.display = 'block';
     achievementsGuestMsg.style.display = 'block';
     projectsCards.innerHTML = '';
@@ -148,13 +208,20 @@ btnSave.addEventListener('click', async () => {
     return;
   }
   try {
+    const study = profStudy.value.split('\n').map(s => s.trim()).filter(Boolean);
+    const hobby = profHobby.value.split('\n').map(s => s.trim()).filter(Boolean);
+    const achievements = profAchievements.value.split('\n').map(s => s.trim()).filter(Boolean);
+
     const dataToSave = {
       name: profName.value.trim(),
       about: profAbout.value.trim(),
-      projects: profProjects.value.split('\n').map(s => s.trim()).filter(Boolean),
-      achievements: profAchievements.value.split('\n').map(s => s.trim()).filter(Boolean),
+      study: study,
+      hobby: hobby,
+      projects: study.concat(hobby),
+      achievements: achievements,
       updatedAt: new Date().toISOString()
     };
+
     await setDoc(doc(db, 'users', user.uid), dataToSave);
     saveStatus.textContent = 'Профиль сохранён!';
     renderUserContent(dataToSave);
@@ -175,13 +242,16 @@ btnSearch.addEventListener('click', async () => {
       return;
     }
     const d = snap.data();
-    const projHtml = (d.projects || []).map(p => '<li>' + p + '</li>').join('');
+    const studyHtml = (d.study || []).map(p => '<li>' + p + '</li>').join('');
+    const hobbyHtml = (d.hobby || []).map(p => '<li>' + p + '</li>').join('');
     const achHtml = (d.achievements || []).map(a => '<li>' + a + '</li>').join('');
+
     searchResult.innerHTML =
       '<div class="card">' +
         '<h3>' + (d.name || 'Без имени') + '</h3>' +
         '<p><strong>О себе:</strong> ' + (d.about || '—') + '</p>' +
-        '<p><strong>Проекты:</strong></p><ul>' + (projHtml || '<li>Нет</li>') + '</ul>' +
+        '<p><strong>Учёба:</strong></p><ul>' + (studyHtml || '<li>Нет</li>') + '</ul>' +
+        '<p><strong>Хобби:</strong></p><ul>' + (hobbyHtml || '<li>Нет</li>') + '</ul>' +
         '<p><strong>Достижения:</strong></p><ul>' + (achHtml || '<li>Нет</li>') + '</ul>' +
         '<p style="font-size:12px; color:gray;">ID: ' + id + '</p>' +
       '</div>';
