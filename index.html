@@ -41,7 +41,7 @@
                 <p id="auth-status" style="margin-top: 10px;"></p>
             </div>
 
-            <!-- Форма заполнения своего профиля (видна только после входа) -->
+            <!-- Форма заполнения своего профиля -->
             <div class="card" id="profile-editor" style="display:none; margin-bottom: 20px;">
                 <h3>Мой профиль</h3>
                 <p>Ваш ID (покажи его другим для поиска): <strong id="my-uid"></strong></p>
@@ -82,31 +82,8 @@
     <section class="section" id="projects">
         <div class="container">
             <h2 class="section__title">Проекты</h2>
-            <div class="cards">
-                <!-- Карточка 1 -->
-                <article class="card" data-category="study">
-                    <a href="files/gold.pdf" target="_blank" class="card-link">
-                        <h3>Золото в моде</h3>
-                        <p>Проект о значении золота в моде</p>
-                    </a>
-                </article>
-
-                <!-- Карточка 2 -->
-                <article class="card" data-category="study">
-                    <a href="files/gadgets.pdf" target="_blank" class="card-link">
-                        <h3>Гаджеты и сон</h3>
-                        <p>Проект о том, почему нельзя перед сном пользоваться телефоном</p>
-                    </a>
-                </article>
-
-                <!-- Карточка 3 -->
-                <article class="card" data-category="hobby">
-                    <a href="files/music.pdf" target="_blank" class="card-link">
-                        <h3>Музыка и человек</h3>
-                        <p>Проект про то, как влияет обилие музыки на наш мозг</p>
-                    </a>
-                </article>
-            </div>
+            <p id="projects-guest-msg">Сначала зарегистрируйтесь или войдите, чтобы увидеть свои проекты.</p>
+            <div class="cards" id="projects-cards"></div>
         </div>
     </section>
 
@@ -114,11 +91,8 @@
     <section class="section" id="achievements">
         <div class="container">
             <h2 class="section__title">Достижения</h2>
-            <ul class="list">
-                <li>Олимпиада по информатике — призёр школьного этапа</li>
-                <li>Конкурс проектов — участник</li>
-                <li>Курс по HTML/CSS — сертификат</li>
-            </ul>
+            <p id="achievements-guest-msg">Сначала зарегистрируйтесь или войдите, чтобы увидеть свои достижения.</p>
+            <ul class="list" id="achievements-list"></ul>
         </div>
     </section>
 
