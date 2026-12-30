@@ -100,7 +100,6 @@ btnLogin.addEventListener('click', async () => {
 
 // Выход
 btnLogout.addEventListener('click', () => signOut(auth));
-
 // Следим за состоянием входа
 onAuthStateChanged(auth, async (user) => {
   if (user) {
@@ -114,7 +113,6 @@ onAuthStateChanged(auth, async (user) => {
     // Скрываем надписи для гостей
     projectsGuestMsg.style.display = 'none';
     achievementsGuestMsg.style.display = 'none';
-
     // Загружаем профиль из Firestore
     const snap = await getDoc(doc(db, 'users', user.uid));
     if (snap.exists()) {
