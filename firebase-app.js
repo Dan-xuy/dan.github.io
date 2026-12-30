@@ -6,19 +6,21 @@ import {
 import { 
   getFirestore, doc, setDoc, getDoc 
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyDi2h13vkUnjVOWzn1mKr3QPG_ngA1tJ8M",
   authDomain: "portfolio-users-2faf8.firebaseapp.com",
   projectId: "portfolio-users-2faf8",
   storageBucket: "portfolio-users-2faf8.firebasestorage.app",
   messagingSenderId: "967037166384",
-  appId: "1:967037166384:web:8780bfea17377d1ad35ef5"
+  appId: "1:967037166384:web:8780bfea1777d1ad35ef5"
 };
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// Элементы
+// Элементы авторизации и профиля
 const emailInp = document.getElementById('auth-email');
 const passInp = document.getElementById('auth-password');
 const btnReg = document.getElementById('btn-register');
@@ -38,6 +40,43 @@ const saveStatus = document.getElementById('save-status');
 const searchUid = document.getElementById('search-uid');
 const btnSearch = document.getElementById('btn-search');
 const searchResult = document.getElementById('search-result');
+
+// Элементы проектов и достижений на главной
+const projectsCards = document.getElementById('projects-cards');
+const projectsGuestMsg = document.getElementById('projects-guest-msg');
+const achievementsList = document.getElementById('achievements-list');
+const achievementsGuestMsg = document.getElementById('achievements-guest-msg');
+
+// Функция отображения проектов и достижений пользователя
+function renderUserContent(data) {
+  // Проекты
+  projectsCards.innerHTML = '';
+  const projects = (data && data.projects) ? data.projects : [];
+  if (projects.length === 0) {
+    projectsCards.innerHTML = '<p>У вас пока нет добавленных проектов. Заполните раздел «Мой профиль» выше.</p>';
+  } else {
+    projects.forEach(function(item) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.setAttribute('data-category', 'study');
+      card.innerHTML = '<div class="card-link"><h3>' + item + '</h3></div>';
+      projectsCards.appendChild(card);
+    });
+  }
+
+  // Достижения
+  achievementsList.innerHTML = '';
+  const achievements = (data && data.achievements) ? data.achievements : [];
+  if (achievements.length === 0) {
+    achievementsList.innerHTML = '<li>У вас пока нет достижений. Заполните раздел «Мой профиль» выше.</li>';
+  } else {
+    achievements.forEach(function(item) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      achievementsList.appendChild(li);
+    });
+  }
+}
 
 // Регистрация
 btnReg.addEventListener('click', async () => {
@@ -72,6 +111,11 @@ onAuthStateChanged(auth, async (user) => {
     profileEditor.style.display = 'block';
     myUidEl.textContent = user.uid;
 
+    // Скрываем надписи для гостей
+    projectsGuestMsg.style.display = 'none';
+    achievementsGuestMsg.style.display = 'none';
+
+    // Загружаем профиль из Firestore
     const snap = await getDoc(doc(db, 'users', user.uid));
     if (snap.exists()) {
       const d = snap.data();
@@ -79,6 +123,9 @@ onAuthStateChanged(auth, async (user) => {
       profAbout.value = d.about || '';
       profProjects.value = (d.projects || []).join('\n');
       profAchievements.value = (d.achievements || []).join('\n');
+      renderUserContent(d);
+    } else {
+      renderUserContent({ projects: [], achievements: [] });
     }
   } else {
     authStatus.textContent = 'Вы не вошли.';
@@ -86,6 +133,12 @@ onAuthStateChanged(auth, async (user) => {
     btnLogin.style.display = 'inline-block';
     btnReg.style.display = 'inline-block';
     profileEditor.style.display = 'none';
+
+    // Показываем надписи для гостей и очищаем списки
+    projectsGuestMsg.style.display = 'block';
+    achievementsGuestMsg.style.display = 'block';
+    projectsCards.innerHTML = '';
+    achievementsList.innerHTML = '';
   }
 });
 
@@ -97,18 +150,21 @@ btnSave.addEventListener('click', async () => {
     return;
   }
   try {
-    await setDoc(doc(db, 'users', user.uid), {
+    const dataToSave = {
       name: profName.value.trim(),
       about: profAbout.value.trim(),
       projects: profProjects.value.split('\n').map(s => s.trim()).filter(Boolean),
       achievements: profAchievements.value.split('\n').map(s => s.trim()).filter(Boolean),
       updatedAt: new Date().toISOString()
-    });
+    };
+    await setDoc(doc(db, 'users', user.uid), dataToSave);
     saveStatus.textContent = 'Профиль сохранён!';
+    renderUserContent(dataToSave);
   } catch (e) {
     saveStatus.textContent = 'Ошибка сохранения: ' + e.message;
   }
 });
+
 // Поиск по ID
 btnSearch.addEventListener('click', async () => {
   const id = searchUid.value.trim();
