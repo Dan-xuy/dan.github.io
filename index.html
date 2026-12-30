@@ -5,6 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Твое портфолио</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .contacts-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .contact-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .contact-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+        .instruction-box {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+        }
+        .instruction-box ol {
+            margin: 10px 0 0 20px;
+        }
+        .contacts-list {
+            margin-top: 10px;
+            white-space: pre-line;
+        }
+    </style>
 </head>
 <body>
 
@@ -31,66 +70,71 @@
             <div class="about-header">
                 <h2 class="section__title">О сайте</h2>
                 <div class="filter-buttons">
-                    <a href="#study" style="text-decoration:none; padding:8px 16px; border:2px solid var(--border-color); border-radius:20px; color:var(--text-color);">Учёба</a>
-                    <a href="#hobby" style="text-decoration:none; padding:8px 16px; border:2px solid var(--border-color); border-radius:20px; color:var(--text-color);">Хобби</a>
-                    <a href="#projects" style="text-decoration:none; padding:8px 16px; border:2px solid var(--border-color); border-radius:20px; color:var(--text-color);">Проекты</a>
+                    <a href="#study" class="contact-btn" style="padding:6px 14px;">Учёба</a>
+                    <a href="#hobby" class="contact-btn" style="padding:6px 14px;">Хобби</a>
+                    <a href="#projects" class="contact-btn" style="padding:6px 14px;">Проекты</a>
                 </div>
             </div>
             <p>Добро пожаловать! Это универсальное портфолио, где каждый пользователь может создать свой профиль, сохранить проекты и достижения и поделиться ими.</p>
         </div>
     </section>
+
     <!-- РАЗДЕЛ ПОЛЬЗОВАТЕЛЕЙ -->
-<section class="section" id="users">
-    <div class="container">
-        <h2 class="section__title">Профили пользователей</h2>
+    <section class="section" id="users">
+        <div class="container">
+            <h2 class="section__title">Профили пользователей</h2>
 
-        <!-- Вход / Регистрация -->
-        <div class="card" style="margin-bottom: 20px;">
-            <h3>Вход или регистрация</h3>
-            <input type="email" id="auth-email" placeholder="Email" class="auth-input">
-            <input type="password" id="auth-password" placeholder="Пароль (от 6 символов)" class="auth-input">
-            <div style="margin-top: 10px;">
-                <button type="button" id="btn-register" class="filter-btn">Зарегистрироваться</button>
-                <button type="button" id="btn-login" class="filter-btn">Войти</button>
-                <button type="button" id="btn-reset-password" class="filter-btn">Забыли пароль?</button>
-                <button type="button" id="btn-logout" class="filter-btn" style="display:none;">Выйти</button>
+            <!-- Вход / Регистрация -->
+            <div class="card" style="margin-bottom: 20px;">
+                <h3>Вход или регистрация</h3>
+                <input type="email" id="auth-email" placeholder="Email" class="auth-input">
+                <input type="password" id="auth-password" placeholder="Пароль (от 6 символов)" class="auth-input">
+                <div style="margin-top: 10px;">
+                    <button type="button" id="btn-register" class="filter-btn">Зарегистрироваться</button>
+                    <button type="button" id="btn-login" class="filter-btn">Войти</button>
+                    <button type="button" id="btn-reset-password" class="filter-btn">Забыли пароль?</button>
+                    <button type="button" id="btn-logout" class="filter-btn" style="display:none;">Выйти</button>
+                </div>
+                <p id="auth-status" style="margin-top: 10px;"></p>
             </div>
-            <p id="auth-status" style="margin-top: 10px;"></p>
+
+            <!-- Форма заполнения своего профиля -->
+            <div class="card" id="profile-editor" style="display:none; margin-bottom: 20px;">
+                <h3>Мой профиль</h3>
+                <p>Ваш ID (покажи его другим для поиска): <strong id="my-uid"></strong></p>
+
+                <input type="text" id="prof-name" placeholder="Имя и фамилия" class="auth-input">
+
+                <textarea id="prof-study" class="auth-input" rows="3"
+                    placeholder="Учёба: впишите учреждение или любой другой вид школы (обычная школа, лицей, гимназия, онлайн-школа и т.д.) — каждый пункт с новой строки"></textarea>
+
+                <textarea id="prof-hobby" class="auth-input" rows="3"
+                    placeholder="О себе и хобби: класс, увлечения — каждое с новой строки"></textarea>
+
+                <textarea id="prof-projects" class="auth-input" rows="3"
+                    placeholder="Проекты: название и краткое описание — каждый с новой строки"></textarea>
+
+                <textarea id="prof-achievements" class="auth-input" rows="3"
+                    placeholder="Достижения: каждое с новой строки"></textarea>
+
+                <textarea id="prof-contacts" class="auth-input" rows="3"
+                    placeholder="Ваши контакты: Email, Telegram (@Danxxx3), GitHub и т.д. — каждый с новой строки"></textarea>
+
+                <button type="button" id="btn-save-profile" class="filter-btn" style="margin-top:10px;">Сохранить профиль</button>
+                <p id="save-status" style="margin-top:10px;"></p>
+            </div>
+
+            <!-- Поиск по ID -->
+            <div class="card">
+                <h3>Поиск пользователя по ID</h3>
+                <input type="text" id="search-uid" placeholder="Вставьте ID пользователя" class="auth-input">
+                <button type="button" id="btn-search" class="filter-btn" style="margin-top:10px;">Найти</button>
+                <div id="search-result" style="margin-top: 15px;"></div>
+            </div>
         </div>
+    </section>
 
-        <!-- Форма заполнения своего профиля (скрыта до входа) -->
-        <div class="card" id="profile-editor" style="display:none; margin-bottom: 20px;">
-            <h3>Мой профиль</h3>
-            <p>Ваш ID (покажи его другим для поиска): <strong id="my-uid"></strong></p>
-
-            <input type="text" id="prof-name" placeholder="Имя и фамилия" class="auth-input">
-
-            <textarea id="prof-study" class="auth-input" rows="3"
-                placeholder="Учёба: впишите учреждение или любой другой вид школы (обычная школа, лицей, гимназия, онлайн-школа и т.д.) — каждый пункт с новой строки"></textarea>
-
-            <textarea id="prof-hobby" class="auth-input" rows="3"
-                placeholder="О себе и хобби: класс, увлечения — каждое с новой строки"></textarea>
-
-            <textarea id="prof-projects" class="auth-input" rows="3"
-                placeholder="Проекты: название и краткое описание — каждый с новой строки"></textarea>
-
-            <textarea id="prof-achievements" class="auth-input" rows="3"
-                placeholder="Достижения: каждое с новой строки"></textarea>
-
-            <button type="button" id="btn-save-profile" class="filter-btn" style="margin-top:10px;">Сохранить профиль</button>
-            <p id="save-status" style="margin-top:10px;"></p>
-        </div>
-
-        <!-- Поиск по ID -->
-        <div class="card">
-            <h3>Поиск пользователя по ID</h3>
-            <input type="text" id="search-uid" placeholder="Вставьте ID пользователя" class="auth-input">
-            <button type="button" id="btn-search" class="filter-btn" style="margin-top:10px;">Найти</button>
-            <div id="search-result" style="margin-top: 15px;"></div>
-        </div>
-    </div>
-</section>
-   <!-- УЧЁБА -->
+    <!-- УЧЁБА -->
     <section class="section" id="study">
         <div class="container">
             <h2 class="section__title">Учёба</h2>
@@ -130,8 +174,37 @@
     <footer class="footer" id="contacts">
         <div class="container">
             <h2 class="section__title">Контакты</h2>
-            <p>Email: example@mail.ru · Telegram: @username</p>
-            <p class="footer__copy">© 2026 Твое портфолио</p>
+
+            <!-- Мини-инструкция (Идея 5) -->
+            <div class="instruction-box">
+                <strong>Как пользоваться сайтом:</strong>
+                <ol>
+                    <li>Зарегистрируйтесь или войдите в аккаунт.</li>
+                    <li>Заполните «Мой профиль» (учёба, хобби, проекты, достижения, контакты).</li>
+                    <li>Скопируйте свой ID и поделитесь им — другие найдут вас через поиск по ID.</li>
+                </ol>
+            </div>
+            <!-- Динамические контакты (Идея 4) -->
+            <div class="card" style="margin-bottom: 15px;">
+                <h3 id="contacts-title">Контакты создателя сайта</h3>
+                <div id="contacts-display" class="contacts-list">
+Email: danmuss2211@gmail.com
+Telegram: @Danxxx3
+GitHub: https://github.com/Dan-xuy/portfolio
+                </div>
+            </div>
+
+            <!-- Кнопки с иконками (Идея 3) -->
+            <div class="contacts-grid">
+                <a href="mailto:danmuss2211@gmail.com" class="contact-btn">📧 Email</a>
+                <a href="https://t.me/Danxxx3" target="_blank" class="contact-btn">✈️ Telegram @Danxxx3</a>
+                <a href="https://github.com/Dan-xuy/portfolio" target="_blank" class="contact-btn">🐙 GitHub</a>
+                <button type="button" id="btn-copy-uid" class="contact-btn">📋 Скопировать мой ID</button>
+                <button type="button" id="btn-edit-contacts" class="contact-btn">✏️ Редактировать контакты</button>
+            </div>
+            <p id="copy-status" style="margin-top: 10px;"></p>
+
+            <p class="footer__copy" style="margin-top: 20px;">© 2026 Твое портфолио</p>
         </div>
     </footer>
 
