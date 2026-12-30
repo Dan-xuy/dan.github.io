@@ -37,6 +37,7 @@ const profStudy = document.getElementById('prof-study');
 const profHobby = document.getElementById('prof-hobby');
 const profProjects = document.getElementById('prof-projects');
 const profAchievements = document.getElementById('prof-achievements');
+const profContacts = document.getElementById('prof-contacts');
 const btnSave = document.getElementById('btn-save-profile');
 const saveStatus = document.getElementById('save-status');
 
@@ -45,7 +46,7 @@ const searchUid = document.getElementById('search-uid');
 const btnSearch = document.getElementById('btn-search');
 const searchResult = document.getElementById('search-result');
 
-// Раздельные контейнеры на странице
+// Разделы на странице
 const studyCards = document.getElementById('study-cards');
 const studyGuestMsg = document.getElementById('study-guest-msg');
 
@@ -58,12 +59,19 @@ const projectsGuestMsg = document.getElementById('projects-guest-msg');
 const achievementsList = document.getElementById('achievements-list');
 const achievementsGuestMsg = document.getElementById('achievements-guest-msg');
 
+// Контакты внизу
+const contactsTitle = document.getElementById('contacts-title');
+const contactsDisplay = document.getElementById('contacts-display');
+const btnCopyUid = document.getElementById('btn-copy-uid');
+const btnEditContacts = document.getElementById('btn-edit-contacts');
+const copyStatus = document.getElementById('copy-status');
+
 // Скрываем профиль при загрузке
 if (profileEditor) {
   profileEditor.style.display = 'none';
 }
 
-// Проверка корректности ввода Email и пароля
+// Проверка полей Email и пароля
 function validateAuthInputs() {
   const email = emailInp.value.trim();
   const pass = passInp.value;
@@ -78,7 +86,7 @@ function validateAuthInputs() {
   return true;
 }
 
-// Отрисовка карточек в конкретный раздел
+// Отрисовка карточек в раздел
 function renderCards(container, items, emptyText) {
   if (!container) return;
   container.innerHTML = '';
@@ -107,6 +115,17 @@ function renderAchievements(items) {
     li.textContent = item;
     achievementsList.appendChild(li);
   });
+}
+
+// Отрисовка контактов внизу
+function renderContactsBlock(title, contactsArray) {
+  if (contactsTitle) contactsTitle.textContent = title;
+  if (!contactsDisplay) return;
+  if (!contactsArray || contactsArray.length === 0) {
+    contactsDisplay.textContent = 'Контакты не указаны. Заполните поле «Контакты» в профиле.';
+  } else {
+    contactsDisplay.textContent = contactsArray.join('\n');
+  }
 }
 
 // Отрисовка данных пользователя по своим разделам
@@ -140,7 +159,7 @@ btnLogin.addEventListener('click', async () => {
   }
 });
 
-// Сброс пароля (Забыли пароль?)
+// Сброс пароля
 if (btnResetPassword) {
   btnResetPassword.addEventListener('click', async () => {
     const email = emailInp.value.trim();
@@ -160,6 +179,39 @@ if (btnResetPassword) {
 // Выход
 btnLogout.addEventListener('click', () => signOut(auth));
 
+// Копирование своего ID
+if (btnCopyUid) {
+  btnCopyUid.addEventListener('click', async () => {
+    const user = auth.currentUser;
+    if (!user) {
+      copyStatus.textContent = 'Сначала войдите в аккаунт, чтобы скопировать свой ID.';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(user.uid);
+      copyStatus.textContent = 'Ваш ID скопирован в буфер обмена: ' + user.uid;
+    } catch (e) {
+      copyStatus.textContent = 'Не удалось скопировать автоматически. Ваш ID: ' + user.uid;
+    }
+  });
+}
+
+// Кнопка «Редактировать контакты»
+if (btnEditContacts) {
+  btnEditContacts.addEventListener('click', () => {
+    const user = auth.currentUser;
+    if (!user) {
+      copyStatus.textContent = 'Сначала войдите в аккаунт, затем отредактируйте контакты в «Моём профиле».';
+      const usersSection = document.getElementById('users');
+      if (usersSection) usersSection.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    const usersSection = document.getElementById('users');
+    if (usersSection) usersSection.scrollIntoView({ behavior: 'smooth' });
+    if (profContacts) profContacts.focus();
+  });
+}
+
 // Следим за состоянием входа
 onAuthStateChanged(auth, async (user) => {
   if (user) {
@@ -171,7 +223,6 @@ onAuthStateChanged(auth, async (user) => {
     profileEditor.style.display = 'block';
     myUidEl.textContent = user.uid;
 
-    // Скрываем сообщения для гостей
     studyGuestMsg.style.display = 'none';
     hobbyGuestMsg.style.display = 'none';
     projectsGuestMsg.style.display = 'none';
@@ -185,9 +236,14 @@ onAuthStateChanged(auth, async (user) => {
       profHobby.value = (d.hobby || []).join('\n');
       profProjects.value = (d.projects || []).join('\n');
       profAchievements.value = (d.achievements || []).join('\n');
+      profContacts.value = (d.contacts || []).join('\n');
+
       renderUserContent(d);
+      renderContactsBlock('Ваши контакты из профиля', d.contacts || []);
     } else {
-      renderUserContent({ study: [], hobby: [], projects: [], achievements: [] });
+      const empty = { study: [], hobby: [], projects: [], achievements: [], contacts: [] };
+      renderUserContent(empty);
+      renderContactsBlock('Ваши контакты из профиля', []);
     }
   } else {
     authStatus.textContent = 'Вы не вошли.';
@@ -197,7 +253,6 @@ onAuthStateChanged(auth, async (user) => {
     if (btnResetPassword) btnResetPassword.style.display = 'inline-block';
     profileEditor.style.display = 'none';
 
-    // Показываем сообщения для гостей и очищаем списки
     studyGuestMsg.style.display = 'block';
     hobbyGuestMsg.style.display = 'block';
     projectsGuestMsg.style.display = 'block';
@@ -207,6 +262,13 @@ onAuthStateChanged(auth, async (user) => {
     hobbyCards.innerHTML = '';
     projectsCards.innerHTML = '';
     achievementsList.innerHTML = '';
+
+    // Для гостей показываем контакты создателя сайта
+    renderContactsBlock('Контакты создателя сайта', [
+      'Email: danmuss2211@gmail.com',
+      'Telegram: @Danxxx3 (https://t.me/Danxxx3)',
+      'GitHub: https://github.com/Dan-xuy/portfolio'
+    ]);
   }
 });
 
@@ -218,18 +280,22 @@ btnSave.addEventListener('click', async () => {
     return;
   }
   try {
+    const contactsArray = profContacts.value.split('\n').map(s => s.trim()).filter(Boolean);
+
     const dataToSave = {
       name: profName.value.trim(),
       study: profStudy.value.split('\n').map(s => s.trim()).filter(Boolean),
       hobby: profHobby.value.split('\n').map(s => s.trim()).filter(Boolean),
       projects: profProjects.value.split('\n').map(s => s.trim()).filter(Boolean),
       achievements: profAchievements.value.split('\n').map(s => s.trim()).filter(Boolean),
+      contacts: contactsArray,
       updatedAt: new Date().toISOString()
     };
 
     await setDoc(doc(db, 'users', user.uid), dataToSave);
     saveStatus.textContent = 'Профиль сохранён!';
     renderUserContent(dataToSave);
+    renderContactsBlock('Ваши контакты из профиля', contactsArray);
   } catch (e) {
     saveStatus.textContent = 'Ошибка сохранения: ' + e.message;
   }
@@ -251,14 +317,16 @@ btnSearch.addEventListener('click', async () => {
     const hobbyHtml = (d.hobby || []).map(p => '<li>' + p + '</li>').join('');
     const projHtml = (d.projects || []).map(p => '<li>' + p + '</li>').join('');
     const achHtml = (d.achievements || []).map(a => '<li>' + a + '</li>').join('');
+    const contactsHtml = (d.contacts || []).map(c => '<li>' + c + '</li>').join('');
 
     searchResult.innerHTML =
       '<div class="card">' +
-        '<h3>' + (d.name || 'Без имени') + '</h3>' +
+      '<h3>' + (d.name || 'Без имени') + '</h3>' +
         '<p><strong>Учёба:</strong></p><ul>' + (studyHtml || '<li>Нет</li>') + '</ul>' +
         '<p><strong>Хобби:</strong></p><ul>' + (hobbyHtml || '<li>Нет</li>') + '</ul>' +
         '<p><strong>Проекты:</strong></p><ul>' + (projHtml || '<li>Нет</li>') + '</ul>' +
         '<p><strong>Достижения:</strong></p><ul>' + (achHtml || '<li>Нет</li>') + '</ul>' +
+        '<p><strong>Контакты:</strong></p><ul>' + (contactsHtml || '<li>Нет</li>') + '</ul>' +
         '<p style="font-size:12px; color:gray;">ID: ' + id + '</p>' +
       '</div>';
   } catch (e) {
