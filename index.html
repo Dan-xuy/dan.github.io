@@ -15,6 +15,8 @@
             <nav class="nav">
                 <a href="#about">О сайте</a>
                 <a href="#users">Профили</a>
+                <a href="#study">Учёба</a>
+                <a href="#hobby">Хобби</a>
                 <a href="#projects">Проекты</a>
                 <a href="#achievements">Достижения</a>
                 <a href="#contacts">Контакты</a>
@@ -29,9 +31,9 @@
             <div class="about-header">
                 <h2 class="section__title">О сайте</h2>
                 <div class="filter-buttons">
-                    <button type="button" class="filter-btn active" data-filter="all">Все</button>
-                    <button type="button" class="filter-btn" data-filter="study">Учёба</button>
-                    <button type="button" class="filter-btn" data-filter="hobby">Хобби</button>
+                    <a href="#study" style="text-decoration:none; padding:8px 16px; border:2px solid var(--border-color); border-radius:20px; color:var(--text-color);">Учёба</a>
+                    <a href="#hobby" style="text-decoration:none; padding:8px 16px; border:2px solid var(--border-color); border-radius:20px; color:var(--text-color);">Хобби</a>
+                    <a href="#projects" style="text-decoration:none; padding:8px 16px; border:2px solid var(--border-color); border-radius:20px; color:var(--text-color);">Проекты</a>
                 </div>
             </div>
             <p>Добро пожаловать! Это универсальное портфолио, где каждый пользователь может создать свой профиль, сохранить проекты и достижения и поделиться ими.</p>
@@ -86,6 +88,24 @@
                 <button type="button" id="btn-search" class="filter-btn" style="margin-top:10px;">Найти</button>
                 <div id="search-result" style="margin-top: 15px;"></div>
             </div>
+        </div>
+    </section>
+
+    <!-- УЧЁБА -->
+    <section class="section" id="study">
+        <div class="container">
+            <h2 class="section__title">Учёба</h2>
+            <p id="study-guest-msg">Сначала зарегистрируйтесь или войдите, чтобы увидеть информацию об учёбе.</p>
+            <div class="cards" id="study-cards"></div>
+        </div>
+    </section>
+
+    <!-- ХОББИ -->
+    <section class="section" id="hobby">
+        <div class="container">
+            <h2 class="section__title">Хобби</h2>
+            <p id="hobby-guest-msg">Сначала зарегистрируйтесь или войдите, чтобы увидеть свои хобби.</p>
+            <div class="cards" id="hobby-cards"></div>
         </div>
     </section>
 
