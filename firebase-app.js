@@ -20,7 +20,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// Элементы
+// Элементы профиля
 const emailInp = document.getElementById('auth-email');
 const passInp = document.getElementById('auth-password');
 const btnReg = document.getElementById('btn-register');
@@ -38,40 +38,23 @@ const profAchievements = document.getElementById('prof-achievements');
 const btnSave = document.getElementById('btn-save-profile');
 const saveStatus = document.getElementById('save-status');
 
+// Поиск
 const searchUid = document.getElementById('search-uid');
 const btnSearch = document.getElementById('btn-search');
 const searchResult = document.getElementById('search-result');
 
+// Раздельные контейнеры
+const studyCards = document.getElementById('study-cards');
+const studyGuestMsg = document.getElementById('study-guest-msg');
+
+const hobbyCards = document.getElementById('hobby-cards');
+const hobbyGuestMsg = document.getElementById('hobby-guest-msg');
+
 const projectsCards = document.getElementById('projects-cards');
 const projectsGuestMsg = document.getElementById('projects-guest-msg');
+
 const achievementsList = document.getElementById('achievements-list');
 const achievementsGuestMsg = document.getElementById('achievements-guest-msg');
-
-// Фильтры
-const filterBtns = document.querySelectorAll('.filter-btn[data-filter]');
-let currentFilter = 'all';
-
-function applyFilter() {
-  if (!projectsCards) return;
-  const cards = projectsCards.querySelectorAll('.card');
-  cards.forEach(function(card) {
-    const cat = card.getAttribute('data-category');
-    if (currentFilter === 'all' || cat === currentFilter) {
-      card.classList.remove('hide');
-    } else {
-      card.classList.add('hide');
-    }
-  });
-}
-
-filterBtns.forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    filterBtns.forEach(function(b) { b.classList.remove('active'); });
-    btn.classList.add('active');
-    currentFilter = btn.getAttribute('data-filter');
-    applyFilter();
-  });
-});
 
 // Скрываем профиль при загрузке
 if (profileEditor) profileEditor.style.display = 'none';
@@ -91,61 +74,42 @@ function validateAuthInputs() {
   return true;
 }
 
-// Отображение карточек и достижений
-function renderUserContent(data) {
-  projectsCards.innerHTML = '';
-
-  const study = (data && data.study) ? data.study : [];
-  const hobby = (data && data.hobby) ? data.hobby : [];
-  const projects = (data && data.projects) ? data.projects : [];
-  const achievements = (data && data.achievements) ? data.achievements : [];
-
-  const totalProjects = study.length + hobby.length + projects.length;
-
-  if (totalProjects === 0) {
-    projectsCards.innerHTML = '<p>У вас пока нет добавленных записей. Заполните раздел «Мой профиль» выше.</p>';
-  } else {
-    // Учёба
-    study.forEach(function(item) {
-      const card = document.createElement('article');
-      card.className = 'card';
-      card.setAttribute('data-category', 'study');
-      card.innerHTML = '<div class="card-link"><h3>' + item + '</h3><p><strong>Учёба</strong></p></div>';
-      projectsCards.appendChild(card);
-    });
-
-    // Хобби и о себе
-    hobby.forEach(function(item) {
-      const card = document.createElement('article');
-      card.className = 'card';
-      card.setAttribute('data-category', 'hobby');
-      card.innerHTML = '<div class="card-link"><h3>' + item + '</h3><p><strong>Хобби</strong></p></div>';
-      projectsCards.appendChild(card);
-    });
-
-    // Проекты
-    projects.forEach(function(item) {
-      const card = document.createElement('article');
-      card.className = 'card';
-      card.setAttribute('data-category', 'project');
-      card.innerHTML = '<div class="card-link"><h3>' + item + '</h3><p><strong>Проект</strong></p></div>';
-      projectsCards.appendChild(card);
-    });
+// Отрисовка карточек в конкретный контейнер
+function renderCards(container, items, emptyText) {
+  container.innerHTML = '';
+  if (!items || items.length === 0) {
+    container.innerHTML = '<p>' + emptyText + '</p>';
+    return;
   }
+  items.forEach(function(item) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = '<div class="card-link"><h3>' + item + '</h3></div>';
+    container.appendChild(card);
+  });
+}
 
-  applyFilter();
-
-  // Достижения (отдельно)
+// Отрисовка достижений
+function renderAchievements(items) {
   achievementsList.innerHTML = '';
-  if (achievements.length === 0) {
-    achievementsList.innerHTML = '<li>У вас пока нет достижений. Заполните раздел «Мой профиль» выше.</li>';
-  } else {
-    achievements.forEach(function(item) {
-      const li = document.createElement('li');
-      li.textContent = item;
-      achievementsList.appendChild(li);
-    });
+  if (!items || items.length === 0) {
+    achievementsList.innerHTML = '<li>Достижений пока нет. Заполните «Мой профиль».</li>';
+    return;
   }
+  items.forEach(function(item) {
+    const li = document.createElement('li');
+    li.textContent = item;
+    achievementsList.appendChild(li);
+  });
+}
+
+// Главная функция отрисовки данных пользователя по разделам
+function renderUserContent(data) {
+  const d = data || {};
+  renderCards(studyCards, d.study, 'Информация об учёбе пока не добавлена. Заполните «Мой профиль».');
+  renderCards(hobbyCards, d.hobby, 'Хобби пока не добавлены. Заполните «Мой профиль».');
+  renderCards(projectsCards, d.projects, 'Проекты пока не добавлены. Заполните «Мой профиль».');
+  renderAchievements(d.achievements);
 }
 
 // Регистрация
@@ -183,6 +147,9 @@ onAuthStateChanged(auth, async (user) => {
     profileEditor.style.display = 'block';
     myUidEl.textContent = user.uid;
 
+    // Скрываем сообщения для гостей во всех разделах
+    studyGuestMsg.style.display = 'none';
+    hobbyGuestMsg.style.display = 'none';
     projectsGuestMsg.style.display = 'none';
     achievementsGuestMsg.style.display = 'none';
 
@@ -205,8 +172,14 @@ onAuthStateChanged(auth, async (user) => {
     btnReg.style.display = 'inline-block';
     profileEditor.style.display = 'none';
 
+    // Показываем сообщения для гостей и очищаем списки
+    studyGuestMsg.style.display = 'block';
+    hobbyGuestMsg.style.display = 'block';
     projectsGuestMsg.style.display = 'block';
     achievementsGuestMsg.style.display = 'block';
+
+    studyCards.innerHTML = '';
+    hobbyCards.innerHTML = '';
     projectsCards.innerHTML = '';
     achievementsList.innerHTML = '';
   }
